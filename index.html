@@ -4,45 +4,409 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nevada Dealership</title>
+    <title>Nevada Dealership Consulting</title>
+
+    <!-- Google Font for a clean, professional look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+    <!--
+    STEP 1: Load the Supabase JavaScript library from a CDN.
+    A CDN (Content Delivery Network) means we don't have to install anything —
+    we just link to it and the browser downloads it automatically.
+  -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background-color: #0a1628;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-family: sans-serif;
+        /* ── Design Tokens ────────────────────────────────── */
+        :root {
+            --navy: #0a1628;
+            --navy-mid: #112240;
+            --navy-card: #162d4a;
+            --gold: #c9a84c;
+            --gold-light: #e0bc6a;
+            --white: #ffffff;
+            --muted: #8fa8c8;
         }
 
-        h1 {
-            color: #c9a84c;
-            font-size: 2.5rem;
+        /* ── Base ─────────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--navy);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        /* ── Hero Header ──────────────────────────────────── */
+        header {
+            text-align: center;
+            padding: 4rem 1.5rem 3rem;
+            background: linear-gradient(180deg, #071120 0%, var(--navy) 100%);
+            border-bottom: 1px solid rgba(201, 168, 76, 0.25);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(201, 168, 76, 0.15);
+            border: 1px solid rgba(201, 168, 76, 0.4);
+            color: var(--gold);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            margin-bottom: 1.25rem;
+        }
+
+        header h1 {
+            color: var(--gold);
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            max-width: 540px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ── Form Section ─────────────────────────────────── */
+        main {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        .form-card {
+            background: var(--navy-card);
+            border: 1px solid rgba(201, 168, 76, 0.2);
+            border-radius: 12px;
+            padding: 2.5rem 2rem;
+        }
+
+        .form-card h2 {
+            color: var(--white);
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-card .sub {
+            color: var(--muted);
+            font-size: 0.9rem;
             margin-bottom: 2rem;
         }
 
-        button {
-            background-color: #c9a84c;
-            color: #0a1628;
-            border: none;
-            padding: 0.9rem 2.5rem;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 4px;
-            cursor: pointer;
+        /* ── Form Fields ──────────────────────────────────── */
+        .field {
+            margin-bottom: 1.25rem;
         }
 
-        button:hover {
-            background-color: #e0bc6a;
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.45rem;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            background: var(--navy-mid);
+            border: 1px solid rgba(143, 168, 200, 0.25);
+            border-radius: 6px;
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            padding: 0.75rem 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(143, 168, 200, 0.5);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--gold);
+        }
+
+        select option {
+            background: var(--navy-mid);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        /* ── Submit Button ────────────────────────────────── */
+        .btn-submit {
+            width: 100%;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            border-radius: 6px;
+            padding: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-submit:hover {
+            background: var(--gold-light);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.99);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ── Status Messages ──────────────────────────────── */
+        #status-msg {
+            margin-top: 1.25rem;
+            padding: 0.85rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: none;
+            /* hidden until there is a message to show */
+        }
+
+        #status-msg.success {
+            background: rgba(52, 199, 89, 0.12);
+            border: 1px solid rgba(52, 199, 89, 0.4);
+            color: #34c759;
+            display: block;
+        }
+
+        #status-msg.error {
+            background: rgba(255, 59, 48, 0.12);
+            border: 1px solid rgba(255, 59, 48, 0.4);
+            color: #ff3b30;
+            display: block;
+        }
+
+        /* ── Footer ───────────────────────────────────────── */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: rgba(143, 168, 200, 0.45);
+            font-size: 0.78rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
         }
     </style>
 </head>
 
 <body>
-    <h1>Nevada Dealership</h1>
-    <button id="contact-btn">Contact Us</button>
+
+    <!-- ── Hero ─────────────────────────────────────────── -->
+    <header>
+        <div class="badge">Nevada Dealership Consulting</div>
+        <h1>Let's Build Your<br />Dealership Together</h1>
+        <p>Schedule a free strategy consultation. We'll review your current operation and map out a clear path to
+            growth.</p>
+    </header>
+
+    <!-- ── Consultation Form ──────────────────────────────── -->
+    <main>
+        <div class="form-card">
+            <h2>Request a Free Consultation</h2>
+            <p class="sub">Fill out the form below and we'll be in touch within 1 business day.</p>
+
+            <!--
+        STEP 2: The HTML Form.
+        Each input has an "id" that matches the column name in your Supabase table.
+        That's how our JavaScript below knows which value to send to which column.
+      -->
+            <form id="lead-form">
+
+                <div class="field">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" placeholder="Jane Smith" required />
+                </div>
+
+                <div class="field">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="(702) 555-0100" required />
+                </div>
+
+                <div class="field">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="jane@dealership.com" required />
+                </div>
+
+                <div class="field">
+                    <label for="business_name">Dealership / Business Name</label>
+                    <input type="text" id="business_name" placeholder="Silver State Auto Group" required />
+                </div>
+
+                <div class="field">
+                    <label for="current_stage">Current Stage</label>
+                    <select id="current_stage" required>
+                        <option value="" disabled selected>Select your current stage…</option>
+                        <option value="Pre-launch / Planning">Pre-launch / Planning</option>
+                        <option value="New dealership (under 1 year)">New dealership (under 1 year)</option>
+                        <option value="Growing (1–5 years)">Growing (1–5 years)</option>
+                        <option value="Established (5+ years)">Established (5+ years)</option>
+                        <option value="Looking to expand or acquire">Looking to expand or acquire</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="comments">Questions or Comments</label>
+                    <textarea id="comments"
+                        placeholder="Tell us about your goals or any challenges you're facing…"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submit-btn">
+                    Request My Free Consultation
+                </button>
+
+                <!-- This div shows a success or error message after the form is submitted -->
+                <div id="status-msg"></div>
+
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Nevada Dealership Consulting. All rights reserved.
+    </footer>
+
+
+    <!--
+    ═══════════════════════════════════════════════════════
+    STEP 3: Connect to Supabase
+    ═══════════════════════════════════════════════════════
+
+    Here we set up two things:
+      1. Your Supabase Project URL  — tells the browser WHERE your database is.
+      2. Your Anon Public Key       — proves the browser is allowed to talk to it.
+
+    The anon key is SAFE to use in HTML — it's designed for public-facing apps.
+    Never use your "service_role" (secret) key here.
+  -->
+    <script>
+        // ════════════════════════════════════════════════════
+        // STEP 3: Connect to Supabase
+        // ════════════════════════════════════════════════════
+
+        // ── Your credentials (anon/public key only — never the secret key) ──
+        const SUPABASE_URL  = 'https://fnzjgjpdlgvefpdhitrl.supabase.co';
+        const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZuempnanBkbGd2ZWZwZGhpdHJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwMDk2MjcsImV4cCI6MjA5NTU4NTYyN30.IpZnozXT2q2_2IekjLdKHwP0xW7Em1N2xNLgAcFHD8M';
+
+        // FIX: The jsDelivr CDN exposes the library as window.supabase.
+        // We must destructure createClient out of it before calling it.
+        const { createClient } = supabase;
+        const db = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+        console.log('✅ Supabase client initialised:', db);
+
+
+        // ════════════════════════════════════════════════════
+        // STEP 4: Listen for the form submit event
+        // ════════════════════════════════════════════════════
+        document.getElementById('lead-form').addEventListener('submit', async function (event) {
+
+            // Stop the browser from refreshing the page
+            event.preventDefault();
+            console.log('📋 Form submitted — collecting values…');
+
+            const btn    = document.getElementById('submit-btn');
+            const status = document.getElementById('status-msg');
+
+            // Show a loading state on the button
+            btn.disabled    = true;
+            btn.textContent = 'Sending…';
+
+            // Hide any previous status message
+            status.style.display = 'none';
+            status.className     = '';
+            status.textContent   = '';
+
+
+            // ════════════════════════════════════════════════
+            // STEP 5: Read every form field by its id
+            // ════════════════════════════════════════════════
+            const leadData = {
+                full_name:     document.getElementById('full_name').value.trim(),
+                phone:         document.getElementById('phone').value.trim(),
+                email:         document.getElementById('email').value.trim(),
+                business_name: document.getElementById('business_name').value.trim(),
+                current_stage: document.getElementById('current_stage').value,
+                comments:      document.getElementById('comments').value.trim(),
+            };
+
+            console.log('📦 Data to insert:', leadData);
+
+
+            // ════════════════════════════════════════════════
+            // STEP 6: Insert one row into the "leads" table
+            // ════════════════════════════════════════════════
+            const { data, error } = await db
+                .from('leads')
+                .insert([leadData])
+                .select();   // .select() makes Supabase return the saved row so we can confirm it
+
+            console.log('📬 Supabase response — data:', data, '| error:', error);
+
+
+            // ════════════════════════════════════════════════
+            // STEP 7: Show success or error to the user
+            // ════════════════════════════════════════════════
+            if (error) {
+                console.error('❌ Supabase error:', error);
+
+                // FIX: set display via style so it always overrides the CSS default of display:none
+                status.style.display = 'block';
+                status.className     = 'error';
+                status.textContent   = '⚠️ Submission failed: ' + error.message;
+
+                btn.disabled    = false;
+                btn.textContent = 'Request My Free Consultation';
+
+            } else {
+                console.log('🎉 Lead saved successfully!');
+
+                // FIX: set display via style so it always overrides the CSS default of display:none
+                status.style.display = 'block';
+                status.className     = 'success';
+                status.textContent   = '✅ Thank you! We\'ll be in touch within 1 business day.';
+
+                document.getElementById('lead-form').reset();
+                btn.textContent = 'Submitted ✓';
+            }
+
+        }); // end addEventListener
+    </script>
+
 </body>
 
 </html>
